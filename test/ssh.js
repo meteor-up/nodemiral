@@ -89,13 +89,15 @@ suite('SSH', function() {
 
       client._client.sftp = sinon.stub();
       var sftp = {
-        fastPut: sinon.mock()
+        fastPut: sinon.mock(),
+        end: sinon.stub()
       };
       client._client.sftp.callsArgWith(0, null, sftp);
       sftp.fastPut.callsArgWith(3, new Error());
 
       client.putFile('src', 'dest', function(err) {
         assert.ok(err);
+        assert.ok(sftp.end.calledOnce);
         done();
       });
     });
@@ -106,13 +108,15 @@ suite('SSH', function() {
 
       client._client.sftp = sinon.stub();
       var sftp = {
-        fastPut: sinon.mock()
+        fastPut: sinon.mock(),
+        end: sinon.stub()
       };
       client._client.sftp.callsArgWith(0, null, sftp);
       sftp.fastPut.callsArgWith(3, null);
 
       client.putFile('src', 'dest', function(err) {
         assert.ifError(err);
+        assert.ok(sftp.end.calledOnce);
         done();
       });
     });
@@ -129,7 +133,8 @@ suite('SSH', function() {
           _options.step(0, 10, 20);
           _options.step(0, 10, 20);
           callback(null);
-        }
+        },
+        end: sinon.stub()
       };
 
       client._client.sftp.callsArgWith(0, null, sftp);
@@ -143,6 +148,7 @@ suite('SSH', function() {
         assert.deepEqual(options.onProgress.args, [
           [50], [100]
         ]);
+        assert.ok(sftp.end.calledOnce);
         done();
       });
     });
@@ -169,13 +175,15 @@ suite('SSH', function() {
 
       client._client.sftp = sinon.stub();
       var sftp = {
-        open: sinon.stub().callsArgWith(2, new Error())
+        open: sinon.stub().callsArgWith(2, new Error()),
+        end: sinon.stub()
       };
       client._client.sftp.callsArgWith(0, null, sftp);
 
       client.putContent('some-commnads', 'dest', function(err) {
         assert.ok(err);
         assert.equal(sftp.open.args[0][0], 'dest');
+        assert.ok(sftp.end.calledOnce);
         done();
       });
     });
@@ -188,13 +196,15 @@ suite('SSH', function() {
       client._client.sftp = sinon.stub();
       var sftp = {
         open: sinon.stub().callsArgWith(2, null, fileHanlde),
-        write: sinon.stub().callsArgWith(5, new Error())
+        write: sinon.stub().callsArgWith(5, new Error()),
+        end: sinon.stub()
       };
       client._client.sftp.callsArgWith(0, null, sftp);
 
       client.putContent('some-commnads', 'dest', function(err) {
         assert.ok(err);
         assert.equal(sftp.open.args[0][0], 'dest');
+        assert.ok(sftp.end.calledOnce);
         done();
       });
     });
@@ -208,7 +218,8 @@ suite('SSH', function() {
       var sftp = {
         open: sinon.stub().callsArgWith(2, null, fileHanlde),
         write: sinon.stub().callsArgWith(5, null),
-        close: sinon.stub()
+        close: sinon.stub(),
+        end: sinon.stub()
       };
       client._client.sftp.callsArgWith(0, null, sftp);
       sftp.close.callsArgWith(1, null);
@@ -218,6 +229,7 @@ suite('SSH', function() {
         assert.equal(sftp.open.args[0][0], 'dest');
         assert.ok(sftp.close.called);
         assert.equal(sftp.close.args[0][0], fileHanlde);
+        assert.ok(sftp.end.calledOnce);
         done();
       });
     });
